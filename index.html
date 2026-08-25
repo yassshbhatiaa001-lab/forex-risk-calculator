@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forex Risk Calculator</title>
+<style>
+:root{--bg:#0b1220;--panel:#111827;--input:#0b1220;--border:#263449;--muted:#94a3b8;--text:#f8fafc;--blue:#60a5fa;--good:#86efac;--warn:#fde68a;--bad:#fca5a5}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(135deg,#0b1220,#111827);color:var(--text);min-height:100vh;padding:24px}
+.wrap{max-width:980px;margin:auto}.top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:22px;flex-wrap:wrap}
+h1{font-size:28px;margin:0 0 6px;letter-spacing:-.03em}.sub{color:var(--muted);font-size:14px;margin:0}.badge{padding:7px 11px;border:1px solid #334155;border-radius:999px;color:#cbd5e1;font-size:12px;background:#0f172a}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.panel{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:18px;margin-top:16px}.grid .panel{margin-top:0}
+h2{font-size:15px;margin:0 0 14px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}input,select{width:100%;background:var(--input);color:var(--text);border:1px solid #334155;border-radius:10px;padding:11px 12px;font-size:14px;outline:none}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(96,165,250,.12)}.hint{font-size:11px;color:#64748b;margin-top:5px}
+.results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.metric{background:var(--input);border:1px solid #243247;border-radius:13px;padding:13px}.metric .k{font-size:11px;color:#64748b;margin-bottom:5px}.metric .v{font-size:18px;font-weight:800;overflow-wrap:anywhere}.metric .s{font-size:11px;color:var(--muted);margin-top:3px}.highlight{border-color:#365f9e;background:#0d1a2e}
+.status{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:13px;font-weight:650}.good{background:#0b2a1d;border:1px solid #14532d;color:var(--good)}.warn{background:#2a210b;border:1px solid #854d0e;color:var(--warn)}.bad{background:#2a1010;border:1px solid #7f1d1d;color:var(--bad)}
+.actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}button{border:0;border-radius:10px;padding:11px 15px;font-weight:750;cursor:pointer;font-size:13px}.primary{background:#e2e8f0;color:#0f172a}.secondary{background:#1e293b;color:#e2e8f0;border:1px solid #334155}
+.formula{margin-top:14px;padding:12px 14px;background:var(--input);border:1px dashed #334155;border-radius:12px;color:var(--muted);font-size:12px;line-height:1.55}.formula b{color:#cbd5e1}
+.note{font-size:11px;color:#64748b;margin-top:12px;line-height:1.5}
+@media(max-width:700px){body{padding:14px}.grid{grid-template-columns:1fr}.results{grid-template-columns:repeat(2,minmax(0,1fr))}.fields{grid-template-columns:1fr}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+<div><h1>Forex Risk Calculator</h1><p class="sub">Enter your trade setup. The calculator handles risk, lot size, SL, TP, RR and margin.</p></div>
+<div class="badge">$10K Funded Account Ready</div>
+</div>
+
+<div class="grid">
+<section class="panel">
+<h2>1. Account & Risk</h2>
+<div class="fields">
+<div><label>Account Size ($)</label><input id="account" type="number" value="10000" min="1" step="100"></div>
+<div><label>Risk per Trade (%)</label><input id="riskPct" type="number" value="0.5" min="0.01" step="0.05"></div>
+<div><label>Leverage</label><input id="leverage" type="number" value="100" min="1" step="1"></div>
+<div><label>Max Daily Loss (%)</label><input id="dailyLimit" type="number" value="1" min="0.01" step="0.1"></div>
+</div>
+<div class="hint">Recommended starting risk for a funded account: 0.25%–0.50% per trade.</div>
+</section>
+
+<section class="panel">
+<h2>2. Trade Setup</h2>
+<div class="fields">
+<div><label>Pair / Instrument</label>
+<select id="pair">
+<option value="gold">XAUUSD — Gold</option><option value="forex">EURUSD</option><option value="forex">GBPUSD</option>
+<option value="forex">USDJPY</option><option value="forex">AUDUSD</option><option value="forex">USDCHF</option>
+<option value="forex">USDCAD</option><option value="custom">Custom</option>
+</select></div>
+<div><label>Direction</label><select id="direction"><option value="buy">BUY</option><option value="sell">SELL</option></select></div>
+<div><label>Entry Price</label><input id="entry" type="number" value="2500" min="0.000001" step="any"></div>
+<div><label>SL (%)</label><input id="slPct" type="number" value="0.20" min="0.001" step="0.01"></div>
+<div><label>TP (%)</label><input id="tpPct" type="number" value="0.40" min="0.001" step="0.01"></div>
+<div><label>Contract Size / Lot</label><input id="contract" type="number" value="100" min="0.000001" step="any"><div class="hint">Gold is commonly 100 oz/lot; verify your broker/funded firm.</div></div>
+</div>
+</section>
+</div>
+
+<section class="panel">
+<h2>3. Your Trade Plan</h2>
+<div class="results">
+<div class="metric highlight"><div class="k">Maximum Risk</div><div class="v" id="riskAmt">$50.00</div><div class="s">maximum planned loss</div></div>
+<div class="metric highlight"><div class="k">Recommended Lot</div><div class="v" id="lot">0.100</div><div class="s">position size</div></div>
+<div class="metric"><div class="k">Stop Loss Price</div><div class="v" id="slPrice">2495.00</div><div class="s" id="slDist">$5.00 distance</div></div>
+<div class="metric"><div class="k">Take Profit Price</div><div class="v" id="tpPrice">2510.00</div><div class="s" id="tpDist">$10.00 distance</div></div>
+<div class="metric"><div class="k">Risk : Reward</div><div class="v" id="rr">1 : 2.00</div><div class="s">potential reward / risk</div></div>
+<div class="metric"><div class="k">Potential Profit</div><div class="v" id="profit">$100.00</div><div class="s">if TP is hit</div></div>
+<div class="metric"><div class="k">Position Notional</div><div class="v" id="notional">$25,000</div><div class="s">approx. position value</div></div>
+<div class="metric"><div class="k">Estimated Margin</div><div class="v" id="margin">$250.00</div><div class="s">at selected leverage</div></div>
+<div class="metric"><div class="k">Daily Loss Budget</div><div class="v" id="daily">$100.00</div><div class="s">your personal limit</div></div>
+</div>
+<div id="status" class="status good">✓ Risk is within your recommended 0.5% limit.</div>
+<div class="formula"><b>Calculation:</b> Risk $ = Account × Risk %. SL/TP prices come from Entry ± percentage. Lot Size = Risk ÷ (SL Distance × Contract Size). Margin ≈ Position Notional ÷ Leverage.</div>
+<div class="note">Important: broker/funded-firm contract sizes, pip conventions, leverage and drawdown rules can differ. Verify the instrument specification before placing a live trade.</div>
+<div class="actions"><button class="primary" id="reset" type="button">Reset to $10K defaults</button><button class="secondary" id="copy" type="button">Copy trade plan</button></div>
+</section>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const ids=["account","riskPct","leverage","dailyLimit","entry","slPct","tpPct","contract","pair","direction"];
+const n=id=>Math.max(0,Number($(id).value)||0);
+const fmt=(x,d=2)=>Number.isFinite(x)?x.toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d}):"—";
+function priceFmt(x){if(!Number.isFinite(x))return "—";const e=n("entry");return x.toFixed(e>=1000?2:e>=10?3:5)}
+function calc(){
+const account=n("account"),riskPct=n("riskPct"),entry=n("entry"),slPct=n("slPct"),tpPct=n("tpPct"),contract=n("contract"),lev=Math.max(1,n("leverage")),dailyPct=n("dailyLimit"),dir=$("direction").value;
+const risk=account*riskPct/100,slDist=entry*slPct/100,tpDist=entry*tpPct/100;
+const sl=dir==="buy"?entry-slDist:entry+slDist,tp=dir==="buy"?entry+tpDist:entry-tpDist;
+const lot=slDist>0&&contract>0?risk/(slDist*contract):0,profit=tpDist*contract*lot,rr=slDist>0?tpDist/slDist:0,notional=entry*contract*lot,margin=notional/lev,daily=account*dailyPct/100;
+$("riskAmt").textContent="$"+fmt(risk);$("lot").textContent=lot?fmt(lot,3):"—";$("slPrice").textContent=priceFmt(sl);$("tpPrice").textContent=priceFmt(tp);
+$("slDist").textContent="$"+fmt(slDist)+" distance";$("tpDist").textContent="$"+fmt(tpDist)+" distance";$("rr").textContent="1 : "+fmt(rr);
+$("profit").textContent="$"+fmt(profit);$("notional").textContent="$"+fmt(notional,0);$("margin").textContent="$"+fmt(margin);$("daily").textContent="$"+fmt(daily);
+const s=$("status");s.className="status "+(riskPct<=.5?"good":riskPct<=1?"warn":"bad");
+s.textContent=riskPct<=.5?"✓ Risk is within your recommended 0.5% limit.":riskPct<=1?"⚠ Risk is above 0.5%. Trade only if your plan allows it.":"✕ High risk: above 1% per trade. This is aggressive for a funded account.";
+}
+ids.forEach(id=>{$(id).addEventListener("input",calc);$(id).addEventListener("change",calc)});
+$("reset").addEventListener("click",()=>{
+$("account").value=10000;$("riskPct").value=.5;$("leverage").value=100;$("dailyLimit").value=1;
+$("pair").value="gold";$("direction").value="buy";$("entry").value=2500;$("slPct").value=.2;$("tpPct").value=.4;$("contract").value=100;calc();
+});
+$("copy").addEventListener("click",()=>{
+const text=`Forex Trade Plan
+Account: $${fmt(n("account"),0)}
+Instrument: ${$("pair").selectedOptions[0].text}
+Direction: ${$("direction").value.toUpperCase()}
+Entry: ${$("entry").value}
+SL: ${$("slPrice").textContent}
+TP: ${$("tpPrice").textContent}
+Lot: ${$("lot").textContent}
+Risk: ${$("riskAmt").textContent}
+Potential Profit: ${$("profit").textContent}
+RR: ${$("rr").textContent}`;
+if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(()=>{$("copy").textContent="Copied ✓";setTimeout(()=>$("copy").textContent="Copy trade plan",1400)}).catch(()=>alert(text))}
+else alert(text);
+});
+calc();
+})();
+</script>
+</body>
+</html>
